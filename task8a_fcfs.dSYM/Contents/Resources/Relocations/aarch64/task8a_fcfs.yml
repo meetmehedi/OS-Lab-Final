@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/md.mehedihasan/OSLAB/task8a_fcfs'
+relocations:     []
+...
