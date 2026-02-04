@@ -1,73 +1,58 @@
-import sys
-
-class Process:
-    def __init__(self, pid, arrival_time, burst_time):
-        self.pid = pid
-        self.arrival_time = arrival_time
-        self.burst_time = burst_time
-        self.waiting_time = 0
-        self.turnaround_time = 0
-        self.completed = False
-
 def main():
     try:
         n = int(input("Enter number of processes: "))
     except ValueError:
         return
 
-    processes = []
+    bt = [0.0] * n
+    wt = [0.0] * n
+    tat = [0.0] * n
+    p_id = list(range(1, n + 1))
+    avg_wt = 0.0
+    avg_tat = 0.0
+
+    print("Enter Burst Time for each process:")
     for i in range(n):
         try:
-            line = input(f"Enter arrival time and burst time for Process {i+1}: ").split()
-            if len(line) != 2:
-                print("Invalid input.")
-                return
-            arrival_time, burst_time = map(int, line)
-            processes.append(Process(i + 1, arrival_time, burst_time))
+            bt[i] = float(input(f"Process {i + 1}: "))
         except ValueError:
             print("Invalid input.")
             return
 
-    completed_count = 0
-    current_time = 0
-    total_wt = 0
-    total_tat = 0
+    # Sorting processes based on burst time (SJF)
+    # Using a list of tuples to keep track of process IDs
+    process_data = sorted(zip(p_id, bt), key=lambda x: x[1])
+    sorted_p_id, sorted_bt = zip(*process_data)
+    
+    bt = list(sorted_bt)
+    p_id = list(sorted_p_id)
 
-    while completed_count < n:
-        idx = -1
-        min_burst = float('inf')
+    # Waiting time for first process is 0
+    wt[0] = 0
 
-        for i in range(n):
-            if processes[i].arrival_time <= current_time and not processes[i].completed:
-                if processes[i].burst_time < min_burst:
-                    min_burst = processes[i].burst_time
-                    idx = i
-                elif processes[i].burst_time == min_burst:
-                    if idx == -1 or processes[i].arrival_time < processes[idx].arrival_time:
-                        idx = i
-        
-        if idx != -1:
-            p = processes[idx]
-            p.waiting_time = current_time - p.arrival_time
-            p.turnaround_time = p.waiting_time + p.burst_time
-            current_time += p.burst_time
-            p.completed = True
-            completed_count += 1
-            total_wt += p.waiting_time
-            total_tat += p.turnaround_time
-        else:
-            # Jump to next arrival time if no process is available
-            # Or just increment by 1 as in C code
-            # Let's match C code exactly
-            current_time += 1
+    # Calculating waiting time for each process
+    for i in range(1, n):
+        wt[i] = wt[i - 1] + bt[i - 1]
 
-    print("\nProcess\tArrival\tBurst\tWaiting\tTurnaround")
-    # C code prints in original order (P1, P2, ...)
-    for p in processes:
-        print(f"P{p.pid}\t{p.arrival_time}\t{p.burst_time}\t{p.waiting_time}\t{p.turnaround_time}")
+    # Calculating turnaround time for each process
+    for i in range(n):
+        tat[i] = bt[i] + wt[i]
 
-    print(f"\nAverage Waiting Time: {total_wt / n:.2f}")
-    print(f"Average Turnaround Time: {total_tat / n:.2f}")
+    # Calculating average waiting time and turnaround time
+    for i in range(n):
+        avg_wt += wt[i]
+        avg_tat += tat[i]
+    
+    avg_wt /= n
+    avg_tat /= n
+
+    # Displaying results
+    print("\nProcess\tBurst Time\tWaiting Time\tTurnaround Time")
+    for i in range(n):
+        print(f"{p_id[i]}\t{bt[i]:.2f}\t\t{wt[i]:.2f}\t\t{tat[i]:.2f}")
+
+    print(f"\nAverage Waiting Time: {avg_wt:.2f}")
+    print(f"Average Turnaround Time: {avg_tat:.2f}")
 
 if __name__ == "__main__":
     main()
